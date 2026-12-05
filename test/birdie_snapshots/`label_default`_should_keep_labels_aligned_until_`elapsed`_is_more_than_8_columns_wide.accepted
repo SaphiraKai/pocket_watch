@@ -1,0 +1,13 @@
+---
+version: 2.0.3
+title: `label_default` should keep labels aligned until `elapsed` is more than 8 columns wide
+file: ./test/pocket_watch_test.gleam
+test_name: label_default_test
+---
+pocket_watch:      1ms [simple]
+pocket_watch:    1.2ms [      ]
+pocket_watch:   1.23ms [      ]
+pocket_watch:  12.34ms [      ]
+pocket_watch: 123.45ms [      ]
+pocket_watch: 1234.56ms [      ]
+

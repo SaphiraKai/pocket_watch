@@ -1,9 +1,19 @@
 import gleam/io
+import gleam/string
 
 import humanise
 
 import pocket_watch/ffi
 import pocket_watch/summary
+
+fn pad_left(this, to width) {
+  string.repeat(" ", width - string.length(this)) <> this
+}
+
+@internal
+pub fn label_default(label: String, elapsed: String) -> String {
+  "pocket_watch: " <> pad_left(elapsed, to: 8) <> " [" <> label <> "]"
+}
 
 /// Log time taken using a default callback with `io.println_error`.
 ///
@@ -16,11 +26,14 @@ import pocket_watch/summary
 /// } // pocket_watch [test]: took 1.0s
 /// ```
 pub fn simple(label: String, body: fn() -> a) -> a {
-  let fun = fn(elapsed) {
-    io.println_error("pocket_watch [" <> label <> "]: took " <> elapsed)
-  }
+  let with = fn(elapsed) { io.println_error(label_default(label, elapsed)) }
 
-  callback(fun, body)
+  callback(with:, time: body)
+}
+
+@internal
+pub fn nanoseconds_float_to_string(value) {
+  humanise.nanoseconds_float(value)
 }
 
 /// Log time taken using a provided callback.
@@ -36,7 +49,7 @@ pub fn simple(label: String, body: fn() -> a) -> a {
 /// } // test took 1.0s
 /// ```
 pub fn callback(with callback: fn(String) -> _, time body: fn() -> a) -> a {
-  let callback = fn(elapsed) { callback(humanise.nanoseconds_float(elapsed)) }
+  let callback = fn(elapsed) { callback(nanoseconds_float_to_string(elapsed)) }
 
   callback_ns(callback, body)
 }

@@ -1,0 +1,14 @@
+---
+version: 2.0.3
+title: `nanoseconds_float_to_string` should properly format units
+file: ./test/pocket_watch_test.gleam
+test_name: time_to_string_test
+---
+1.0ns
+1.0us
+1.0ms
+1.0s
+1.0m
+1.0h
+1.0d
+1.0w
