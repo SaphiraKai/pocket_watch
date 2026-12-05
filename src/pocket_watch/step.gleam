@@ -112,6 +112,9 @@ import gleam/string
 
 import humanise
 
+import pocket_watch/ffi
+import pocket_watch/label
+
 /// A single step in a sequence of timed steps.
 pub type Step(time) {
   Step(label: String, elapsed: time)
@@ -192,10 +195,6 @@ pub opaque type StepTracker(return) {
   StepTracker(resolve: fn(State) -> Return(return))
 }
 
-@external(erlang, "pocket_watch_ffi", "monotonic_now")
-@external(javascript, "../pocket_watch_ffi.mjs", "monotonic_now")
-fn monotonic_now() -> Float
-
 /// Time a new step using a default callback that uses `io.println_error`.
 ///
 /// ## Examples:
@@ -215,20 +214,18 @@ fn monotonic_now() -> Float
 /// })
 /// ```
 pub fn simple(
-  label label: String,
+  label label_string: String,
   continue continue: fn() -> StepTracker(return),
 ) -> StepTracker(return) {
-  use <- next(label:)
+  use <- next(label: label_string)
   use state <- StepTracker
 
-  let callback = fn(label, elapsed) {
-    io.println_error(
-      "pocket_watch ["
-      <> label
-      <> "]: took "
-      <> humanise.nanoseconds_float(elapsed),
-    )
+  let callback = fn(label_string, elapsed) {
+    let elapsed = humanise.nanoseconds_float(elapsed)
+
+    label.default(label_string, elapsed) |> io.println_error
   }
+
   continue().resolve(State(..state, callback:))
 }
 
@@ -302,6 +299,31 @@ pub fn callback_ns(
   continue().resolve(State(..state, callback:))
 }
 
+@internal
+pub fn do_next(
+  label new_label: String,
+  with monotonic_now: fn() -> Float,
+  continue continue: fn() -> StepTracker(return),
+) -> StepTracker(return) {
+  let now = monotonic_now()
+
+  use State(label:, timestamp:, steps:, callback:) <- StepTracker
+
+  let elapsed = now -. timestamp
+  callback(label, elapsed)
+  let correction = monotonic_now() -. now
+
+  let state =
+    State(
+      label: new_label,
+      timestamp: now +. correction,
+      steps: [Step(label:, elapsed:), ..steps],
+      callback:,
+    )
+
+  continue().resolve(state)
+}
+
 /// Time a new step using the previous callback.
 ///
 /// Can also be used to track step timing without logging anything.
@@ -329,26 +351,24 @@ pub fn callback_ns(
 /// // another test: 2.0s
 /// ```
 pub fn next(
-  label new_label: String,
+  label label: String,
   continue continue: fn() -> StepTracker(return),
 ) -> StepTracker(return) {
-  let now = monotonic_now()
+  do_next(label:, with: ffi.monotonic_now, continue:)
+}
 
+@internal
+pub fn do_finish(
+  return return: return,
+  with monotonic_now: fn() -> Float,
+) -> StepTracker(return) {
   use State(label:, timestamp:, steps:, callback:) <- StepTracker
 
+  let now = monotonic_now()
   let elapsed = now -. timestamp
   callback(label, elapsed)
-  let correction = monotonic_now() -. now
 
-  let state =
-    State(
-      label: new_label,
-      timestamp: now +. correction,
-      steps: [Step(label:, elapsed:), ..steps],
-      callback:,
-    )
-
-  continue().resolve(state)
+  Return(return:, steps: [Step(label:, elapsed:), ..steps])
 }
 
 /// Finish a sequence of steps and return a value that can be collected.
@@ -363,13 +383,7 @@ pub fn next(
 /// |> io.println // a value
 /// ```
 pub fn finish(return return: return) -> StepTracker(return) {
-  use State(label:, timestamp:, steps:, callback:) <- StepTracker
-
-  let now = monotonic_now()
-  let elapsed = now -. timestamp
-  callback(label, elapsed)
-
-  Return(return:, steps: [Step(label:, elapsed:), ..steps])
+  do_finish(return:, with: ffi.monotonic_now)
 }
 
 /// Collect a sequence of steps into a [`Return`](./step.html#Return).
