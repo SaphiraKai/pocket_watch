@@ -152,34 +152,17 @@ pub fn label(
   fn(summary) { "pocket_watch [" <> label <> "]: " <> callback(summary) }
 }
 
-/// > **Note**: Be aware of side effects when using any of the summary functions.
-/// > `body` will be called multiple times and any side effects will be triggered each time.
-/// 
-/// Run a function `warmup` times and discard the return values, then run it again `n` times and return a `Summary`, which contains:
-/// - Aggregate statistics (min, max, median, mean, etc.)
-/// - Per-run times
-/// - Collected return values from each run
-///
-/// ## Examples:
-/// ```gleam
-/// let summary = {
-///   use <- summary.collect(runs: 100, warmup: 0)
-/// 
-///   string.repeat("meow ", 1_000_000)
-/// }
-/// 
-/// summary.show_timings(summary) |> io.println_error
-/// // min: 1.49ms, max: 4.13ms, median: 2.03ms, mean: 2.11ms
-/// ```
-pub fn collect(
+@internal
+pub fn do_collect(
   runs runs: Int,
   warmup warmup_runs: Int,
-  time body: fn() -> a,
-) -> Summary(a) {
+  with elapsed: fn(fn() -> value) -> #(value, Float),
+  time body: fn() -> value,
+) -> Summary(value) {
   let warmup_runs = int.max(warmup_runs, 0)
   let warmup =
     int.range(0, warmup_runs, 0.0, run: fn(acc, _) {
-      let #(_, ns) = ffi.elapsed(body)
+      let #(_, ns) = elapsed(body)
       acc +. ns
     })
   let warmup = float.round(warmup) |> duration.nanoseconds
@@ -191,7 +174,7 @@ pub fn collect(
   )
 
   let #(values, times) =
-    int.range(0, runs, [], fn(acc, _) { [ffi.elapsed(body), ..acc] })
+    int.range(0, runs, [], fn(acc, _) { [elapsed(body), ..acc] })
     |> list.reverse
     |> list.unzip
 
@@ -235,6 +218,33 @@ pub fn collect(
 /// > **Note**: Be aware of side effects when using any of the summary functions.
 /// > `body` will be called multiple times and any side effects will be triggered each time.
 /// 
+/// Run a function `warmup` times and discard the return values, then run it again `n` times and return a `Summary`, which contains:
+/// - Aggregate statistics (min, max, median, mean, etc.)
+/// - Per-run times
+/// - Collected return values from each run
+///
+/// ## Examples:
+/// ```gleam
+/// let summary = {
+///   use <- summary.collect(runs: 100, warmup: 0)
+/// 
+///   string.repeat("meow ", 1_000_000)
+/// }
+/// 
+/// summary.show_timings(summary) |> io.println_error
+/// // min: 1.49ms, max: 4.13ms, median: 2.03ms, mean: 2.11ms
+/// ```
+pub fn collect(
+  runs runs: Int,
+  warmup warmup: Int,
+  time time: fn() -> a,
+) -> Summary(a) {
+  do_collect(runs:, warmup:, time:, with: ffi.elapsed)
+}
+
+/// > **Note**: Be aware of side effects when using any of the summary functions.
+/// > `body` will be called multiple times and any side effects will be triggered each time.
+/// 
 /// Run a function `warmup` times and discard the return values, then run it again `n` times and use the provided `callback` to log the generated `Summary` to stderr.
 ///
 /// This function returns the first value it collects.
@@ -262,6 +272,17 @@ pub fn callback(
   return
 }
 
+@internal
+pub fn label_simple(label: String, summary: Summary(value)) -> String {
+  let header = "pocket_watch [" <> label <> "]: "
+
+  header
+  <> show_timings(summary)
+  <> "\n"
+  <> string.repeat(" ", string.length(header))
+  <> show_overall(summary)
+}
+
 /// > **Note**: Be aware of side effects when using any of the summary functions.
 /// > `body` will be called multiple times and any side effects will be triggered each time.
 /// 
@@ -280,20 +301,10 @@ pub fn callback(
 /// //                      runs: 100, warmup: 0.0ns, total (ex. warmup): 203.73ms
 /// ```
 pub fn simple(
-  label label: String,
+  label label_string: String,
   runs n: Int,
   warmup warmup: Int,
   time body: fn() -> a,
 ) -> a {
-  let with = fn(summary) {
-    let header = "pocket_watch [" <> label <> "]: "
-
-    header
-    <> show_timings(summary)
-    <> "\n"
-    <> string.repeat(" ", string.length(header))
-    <> show_overall(summary)
-  }
-
-  callback(runs: n, warmup:, time: body, with:)
+  callback(runs: n, warmup:, time: body, with: label_simple(label_string, _))
 }

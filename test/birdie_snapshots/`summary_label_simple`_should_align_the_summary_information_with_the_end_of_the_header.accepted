@@ -1,0 +1,11 @@
+---
+version: 2.0.3
+title: `summary.label_simple` should align the summary information with the end of the header
+file: ./test/pocket_watch_test.gleam
+test_name: summary_label_simple_test
+---
+pocket_watch [test]: min: 0.0ns, max: 0.0ns, median: 0.0ns, mean: 0.0ns
+                     warmup: 0/0.0ns, total post-warmup: 0/0.0ns
+
+pocket_watch [another test]: min: 0.0ns, max: 0.0ns, median: 0.0ns, mean: 0.0ns
+                             warmup: 0/0.0ns, total post-warmup: 0/0.0ns

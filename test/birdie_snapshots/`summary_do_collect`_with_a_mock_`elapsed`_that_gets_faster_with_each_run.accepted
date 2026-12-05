@@ -1,0 +1,12 @@
+---
+version: 2.0.3
+title: `summary.do_collect` with a mock `elapsed` that gets faster with each run
+file: ./test/pocket_watch_test.gleam
+test_name: summary_do_collect_warmup_test
+---
+min: 1.0ms,
+max: 10.0ms,
+median: 1.0ms,
+mean: 2.19ms,
+warmup: 10/319.0ms,
+total post-warmup: 100/219.0ms
