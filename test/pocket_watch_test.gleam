@@ -1,4 +1,5 @@
 import gleam/int
+import gleam/list
 import gleam/string
 import gleam/time/duration
 
@@ -7,6 +8,8 @@ import booklet
 import gleeunit
 
 import pocket_watch
+import pocket_watch/label
+import pocket_watch/step.{Step}
 import pocket_watch/summary.{Summary}
 
 pub fn main() {
@@ -14,8 +17,8 @@ pub fn main() {
 }
 
 pub fn label_default_test() {
-  let row = fn(label, elapsed) {
-    pocket_watch.label_default(label, elapsed) <> "\n"
+  let row = fn(label_string, elapsed) {
+    label.default(label_string, elapsed) <> "\n"
   }
 
   let label = "simple"

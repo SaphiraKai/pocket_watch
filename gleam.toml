@@ -11,6 +11,7 @@ internal_modules = [
   "pocket_watch/ffi/*",
   "pocket_watch/dev",
   "pocket_watch/dev/*",
+  "pocket_watch/label",
 ]
 [dependencies]
 gleam_stdlib = ">= 0.34.0 and < 2.0.0"
