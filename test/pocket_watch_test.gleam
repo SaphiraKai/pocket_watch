@@ -105,6 +105,29 @@ pub fn summary_do_collect_warmup_test() {
   )
 }
 
+pub fn summary_do_collect_warmup_rates_test() {
+  let runs = 100
+  let warmup = 10
+
+  let run_number = booklet.new(0)
+  let elapsed = fn(_) {
+    let nanoseconds = {
+      let runs_so_far = run_number |> booklet.update(int.add(_, 1))
+
+      int.to_float({ runs + warmup } / runs_so_far) *. 1.0e6
+    }
+
+    #(Nil, nanoseconds)
+  }
+
+  summary.do_collect(runs:, warmup:, with: elapsed, time: fn() { Nil })
+  |> summary.show_rates
+  |> string.replace(", ", ",\n")
+  |> birdie.snap(
+    title: "`summary.do_collect` with a mock `elapsed` that gets faster with each run, showing runs per unit time",
+  )
+}
+
 pub fn summary_label_simple_test() {
   let zero = duration.nanoseconds(0)
   let summary =
@@ -128,4 +151,59 @@ pub fn summary_label_simple_test() {
   |> birdie.snap(
     title: "`summary.label_simple` should align the summary information with the end of the header",
   )
+}
+
+pub fn step_total_test() {
+  let steps =
+    int.range(from: 1, to: 10, with: [], run: fn(steps, i) {
+      let step =
+        Step(label: int.to_string(i), elapsed: int.to_float(i) *. 1.0e6)
+
+      [step, ..steps]
+    })
+    |> list.reverse
+
+  let total =
+    step.total(steps, ", ")
+    |> step.humanise
+
+  { total.label <> ": " <> total.elapsed }
+  |> birdie.snap(
+    title: "`step.total` should properly combine step labels and display the correct sum",
+  )
+}
+
+pub fn step_percent_test() {
+  let steps =
+    int.range(from: 1, to: 6, with: [], run: fn(steps, i) {
+      let step =
+        Step(label: int.to_string(i), elapsed: int.to_float(i) *. 1.0e6)
+
+      [step, ..steps]
+    })
+    |> list.reverse
+
+  let steps_to_string = fn(steps, precision) {
+    { "precision: " <> int.to_string(precision) <> "\n" }
+    <> step.percent(steps, precision)
+    |> list.map(fn(step) { step.label <> ": " <> step.elapsed })
+    |> string.join("\n")
+  }
+
+  [
+    steps_to_string(steps, -1),
+    steps_to_string(steps, 0),
+    steps_to_string(steps, 1),
+    steps_to_string(steps, 2),
+  ]
+  |> string.join("\n\n")
+  |> birdie.snap(
+    title: "`step.percent` should properly format each step's percentage, and clamp the precision to 0 or greater",
+  )
+}
+
+pub fn step_collect_empty_test() {
+  let assert step.Return(steps: [], ..) =
+    step.collect(step.do_finish(return: Nil, with: fn() { 0.0 }))
+    as "`step.collect` should return an empty list of steps when no steps are added"
 }

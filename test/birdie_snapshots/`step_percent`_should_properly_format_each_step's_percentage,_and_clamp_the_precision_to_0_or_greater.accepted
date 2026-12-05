@@ -1,0 +1,33 @@
+---
+version: 2.0.3
+title: `step.percent` should properly format each step's percentage, and clamp the precision to 0 or greater
+file: ./test/pocket_watch_test.gleam
+test_name: step_percent_test
+---
+precision: -1
+1: 7%
+2: 13%
+3: 20%
+4: 27%
+5: 33%
+
+precision: 0
+1: 7%
+2: 13%
+3: 20%
+4: 27%
+5: 33%
+
+precision: 1
+1: 6.7%
+2: 13.3%
+3: 20.0%
+4: 26.7%
+5: 33.3%
+
+precision: 2
+1: 6.67%
+2: 13.33%
+3: 20.0%
+4: 26.67%
+5: 33.33%

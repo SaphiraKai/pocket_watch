@@ -1,0 +1,7 @@
+---
+version: 2.0.3
+title: `step.total` should properly combine step labels and display the correct sum
+file: ./test/pocket_watch_test.gleam
+test_name: step_total_test
+---
+[1], [2], [3], [4], [5], [6], [7], [8], [9]: 45.0ms
