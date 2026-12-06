@@ -5,7 +5,11 @@ file: ./test/pocket_watch_test.gleam
 test_name: step_correction_test
 ---
 1ms step time, instant callback time
-step: 1.0ms
+1: 1.0ms
+2: 1.0ms
+3: 1.0ms
 
 1ms step time, 100ms callback time
-step: 1.0ms
+1: 1.0ms
+2: 1.0ms
+3: 1.0ms

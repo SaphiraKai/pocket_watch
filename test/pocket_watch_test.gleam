@@ -222,7 +222,9 @@ pub fn step_correction_test() {
 
   let step.Return(steps: steps_1ms_instant, ..) =
     step.collect({
-      use <- step.do_next(label: "step", with:)
+      use <- step.do_next(label: "1", with:)
+      use <- step.do_next(label: "2", with:)
+      use <- step.do_next(label: "3", with:)
 
       step.do_finish(Nil, with:)
     })
@@ -239,7 +241,9 @@ pub fn step_correction_test() {
 
   let step.Return(steps: steps_1ms_100ms, ..) =
     step.collect({
-      use <- step.do_next(label: "step", with:)
+      use <- step.do_next(label: "1", with:)
+      use <- step.do_next(label: "2", with:)
+      use <- step.do_next(label: "3", with:)
 
       step.do_finish(Nil, with:)
     })
