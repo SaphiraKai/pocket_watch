@@ -33,7 +33,7 @@ pub fn label_default_test() {
     <> row(blank, "1234.56ms")
   }
   |> birdie.snap(
-    title: "`label_default` should keep labels aligned until `elapsed` is more than 8 columns wide",
+    title: "`label.default` should keep labels aligned until `elapsed` is more than 8 columns wide",
   )
 }
 
