@@ -1,3 +1,4 @@
+import gleam/float
 import gleam/int
 import gleam/list
 import gleam/string
@@ -206,4 +207,59 @@ pub fn step_collect_empty_test() {
   let assert step.Return(steps: [], ..) =
     step.collect(step.do_finish(return: Nil, with: fn() { 0.0 }))
     as "`step.collect` should return an empty list of steps when no steps are added"
+}
+
+pub fn step_correction_test() {
+  let last_timestamp = booklet.new(#(0.0, False))
+
+  let with = fn() {
+    booklet.update(last_timestamp, fn(timestamp) {
+      case timestamp {
+        #(t, False) -> #(t +. 1.0e6, True)
+        #(t, True) -> #(t, False)
+      }
+    }).0
+  }
+
+  let step.Return(steps: steps_1ms_instant, ..) =
+    step.collect({
+      use <- step.do_next(label: "step", with:)
+
+      step.do_finish(Nil, with:)
+    })
+  booklet.erase(last_timestamp)
+
+  let with = fn() {
+    booklet.update(last_timestamp, fn(timestamp) {
+      case timestamp {
+        #(t, False) -> #(t +. 1.0e6, True)
+        #(t, True) -> #(t +. 100.0e6, False)
+      }
+    }).0
+  }
+
+  let step.Return(steps: steps_1ms_100ms, ..) =
+    step.collect({
+      use <- step.do_next(label: "step", with:)
+
+      step.do_finish(Nil, with:)
+    })
+  booklet.erase(last_timestamp)
+
+  let steps_to_string = fn(header, steps) {
+    { header <> "\n" }
+    <> steps
+    |> list.map(step.humanise)
+    |> list.map(fn(step) { step.label <> ": " <> step.elapsed })
+    |> string.join("\n")
+  }
+
+  [
+    steps_to_string("1ms step time, instant callback time", steps_1ms_instant),
+    steps_to_string("1ms step time, 100ms callback time", steps_1ms_100ms),
+  ]
+  |> string.join("\n\n")
+  |> birdie.snap(
+    title: "`step.do_next` and `step.do_finish` should correct for callback time",
+  )
 }
