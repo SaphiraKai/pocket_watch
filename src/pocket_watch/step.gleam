@@ -8,15 +8,15 @@
 ////   step.collect({
 ////     use <- step.simple("loading wibble") // using `simple` callback for logging
 ////     let wibble = load_wibble()
-////     // pocket_watch [loading wibble]: took 80ms
+////     // pocket_watch:   80.0ms [loading wibble]
 ////
 ////     use <- step.next("parsing wibble")
 ////     let wobble = wobble.parse_wibble(wibble)
-////     // pocket_watch [parsing wibble]: took 150ms
+////     // pocket_watch:  150.0ms [parsing wibble]
 ////
 ////     use <- step.next("wobble -> wabble conversion")
 ////     let wabble = wobble.to_wabble(wobble)
-////     // pocket_watch [wobble -> wabble conversion]: took 500ms
+////     // pocket_watch:  500.0ms [wobble -> wabble conversion]
 ////
 ////     step.finish(wabble)
 ////   })
@@ -89,14 +89,14 @@
 //// step.collect({
 ////   use <- step.simple("loading wibble")
 ////   let wibble = load_wibble()
-////   // pocket_watch [loading wibble]: took 80ms
+////   // pocket_watch:   80.0ms [loading wibble]
 //// 
 ////   use <- step.callback_ns("parsing wibble", print_nanoseconds)
 ////   let wobble = parse_wibble(wibble)
 ////   // parsing wibble took 150000000.0 nanoseconds
 ////
 ////   use <- step.callback_ns("wobble -> wabble conversion", print_if_slow)
-////   let wabble = wobble_to_wabble(wobble)
+////   let wabble = wobble.to_wabble(wobble)
 ////   // warning: wobble -> wabble conversion took more than 250ms (500ms)
 ////
 ////   step.finish(wabble)

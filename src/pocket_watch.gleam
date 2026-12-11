@@ -14,7 +14,7 @@ import pocket_watch/summary
 ///   use <- pocket_watch.simple("test")
 ///
 ///   process.sleep(1000)
-/// } // pocket_watch [test]: took 1.0s
+/// } // pocket_watch:     1.0s [test]
 /// ```
 pub fn simple(label_string: String, body: fn() -> a) -> a {
   let with = fn(elapsed) {

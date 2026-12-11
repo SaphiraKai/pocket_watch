@@ -49,7 +49,7 @@ pub fn main() {
   |> very_slow
   |> pipeline
 }
-// pocket_watch [with `use`]: took 42.0s
+// pocket_watch:    42.0s [with `use`]
 ```
 
 ### Without `use`:
@@ -61,7 +61,7 @@ pub fn main() {
 
   pocket_watch.simple("without `use`", fun)
 }
-// pocket_watch [without `use`]: took 800ms
+// pocket_watch:  800.0ms [without `use`]
 ```
 
 ### With a custom callback:
