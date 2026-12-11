@@ -1,5 +1,5 @@
 name = "pocket_watch"
-version = "2.1.0"
+version = "2.2.0"
 
 description = "Lightweight rapid benchmarking library"
 licences = ["Apache-2.0"]
